@@ -1,6 +1,9 @@
-export const initialStore=()=>{
-  return{
-    message: null,
+export const initialStore = () => {
+  return {
+    message: null, 
+    token: sessionStorage.getItem("token") || null,   
+    user: null, 
+    
     todos: [
       {
         id: 1,
@@ -25,14 +28,35 @@ export default function storeReducer(store, action = {}) {
       };
       
     case 'add_task':
-
-      const { id,  color } = action.payload
-
+      const { id, color } = action.payload
       return {
         ...store,
         todos: store.todos.map((todo) => (todo.id === id ? { ...todo, background: color } : todo))
       };
-    default:
-      throw Error('Unknown action.');
+
+    // --- CASOS PARA EL LOGIN Y EL PERFIL ---
+    case 'auth_login':      
+      sessionStorage.setItem("token", action.payload.token);
+      return {
+        ...store,
+        token: action.payload.token
+      };
+
+    case 'auth_set_user':
+      return {
+        ...store,
+        user: action.payload
+      };
+
+    case 'auth_logout':     
+      sessionStorage.removeItem("token");      
+      return {
+        ...store,
+        token: null,
+        user: null
+      };
+
+    default:      
+      return store;
   }    
 }
