@@ -13,6 +13,7 @@ class User(db.Model):
     email: Mapped[str] = mapped_column(
         String(120), unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(250), nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean(), nullable=False)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password).decode('utf-8')
@@ -24,5 +25,6 @@ class User(db.Model):
         return {
             "id": self.id,
             "user_name": self.user_name,
-            "email": self.email
+            "email": self.email,
+            # do not serialize the password, its a security breach
         }

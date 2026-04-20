@@ -8,7 +8,7 @@ export const Navbar = () => {
 
     useEffect(() => {
         const checkToken = () => {
-            const tokenInStorage = sessionStorage.getItem("token");
+            const tokenInStorage = sessionStorage.getItem("token");           
             if (!tokenInStorage && store.token) {
                 dispatch({ type: "auth_logout" });
                 if (window.location.pathname === "/private") {
@@ -16,24 +16,28 @@ export const Navbar = () => {
                 }
             }
         };
-        checkToken();
+
         const interval = setInterval(checkToken, 2000);
         window.addEventListener("storage", checkToken);
+        
         return () => {
             clearInterval(interval);
             window.removeEventListener("storage", checkToken);
         };
     }, [store.token, navigate, dispatch]);
 
-    const handleLogout = () => {
-        dispatch({ type: "auth_logout" });
-        navigate("/");
+    const handleLogout = () => {        
+        sessionStorage.removeItem("token"); 
+        
+        // Limpia el estado global
+        dispatch({ type: "auth_logout" });        
+        
+        navigate("/login");
     };
 
     return (
         <nav className="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-2">
             <div className="container">
-                {/* Logo */}
                 <Link to="/" className="text-decoration-none">
                     <span className="navbar-brand fw-bold text-primary fs-4">
                         <i className="fa-solid fa-shield-halved me-2"></i>
@@ -66,10 +70,10 @@ export const Navbar = () => {
                                 </Link>
                             </>
                         ) : (
-                            <>
+                            <>                                                                
                                 <Link to="/private" className="text-decoration-none w-100 w-lg-auto">
                                     <button className="btn btn-light rounded-pill px-3 btn-sm border-0 fw-bold text-nowrap w-100">
-                                        <i className="fa-solid fa-user-circle me-1"></i> Mi Área Privada
+                                        <i className="fa-solid fa-user-circle me-1"></i> Área privada de {store.user?.user_name || "Usuario"}
                                     </button>
                                 </Link>
                                 <button

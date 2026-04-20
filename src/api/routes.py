@@ -27,28 +27,31 @@ def handle_hello():
 def register():
     data = request.get_json()
     if not data:
-        return jsonify({"error": "Payload must be a valid JSON"}), 400
-    
+        return jsonify({"error": "Payload must be a valid JSON"}), 400    
+   
     username = data.get('user_name')
     email = data.get('email')
-    password = data.get('password')   
-    
+    password = data.get('password')
+
     if not email or not password or not username:
         return jsonify({"error": "Se requiere nombre de usuario, correo electrónico y contraseña."}), 400
    
     existing_email = db.session.execute(
-        select(User).where(User.email == email)).scalar_one_or_none()
-    existing_username = db.session.execute(select(User).where(
-        User.user_name == username)).scalar_one_or_none()
+        select(User).where(User.email == email)).scalar_one_or_none()    
+    
+    existing_username = db.session.execute(
+        select(User).where(User.user_name == username)).scalar_one_or_none()
     
     if existing_email:
         return jsonify({"Error": "Este correo electrónico ya está registrado"}), 400
     if existing_username:
         return jsonify({"Error": "Este nombre de usuario ya existe"}), 400
         
+    
     new_user = User(
-        user_name = username,
-        email = email
+        user_name = username, 
+        email = email, 
+        is_active=True
     )    
    
     new_user.set_password(password)
@@ -57,13 +60,6 @@ def register():
     db.session.commit()
 
     return jsonify({"Info": "Usuario creado con éxito"}), 201
-
-# --- GET USUARIOS ---
-@api.route('/users', methods=['GET'])
-def get_users():
-    users = User.query.all()
-    response = [user.serialize() for user in users]
-    return jsonify(response), 200
 
 # --- AUTENTICACIÓN (LOGIN) ---
 @api.route('/login', methods=['POST'])
@@ -75,13 +71,13 @@ def login():
     if not email or not password:
         return jsonify({"error": "Se requiere correo electrónico y contraseña."}), 400
     
-    user = db.session.execute(select(User).where(
+    user = db.session.execute(db.select(User).where(
         User.email == email)).scalar_one_or_none()
         
     if user is None:
         return jsonify({"Error": "Correo electrónico o contraseña incorrectos"}), 401
 
-    
+    # Verificación de contraseña
     if user.check_password(password):
         access_token = create_access_token(identity=str(user.id))
         return jsonify({
@@ -96,7 +92,7 @@ def login():
 @api.route('/profile', methods=['GET'])
 @jwt_required()
 def get_profile():
-    user_id = get_jwt_identity()
+    user_id = get_jwt_identity()    
     user = db.session.get(User, int(user_id))
     if not user:
         return jsonify({"error": "user not found"}), 404

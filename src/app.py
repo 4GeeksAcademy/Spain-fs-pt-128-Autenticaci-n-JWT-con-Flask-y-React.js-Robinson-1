@@ -30,8 +30,8 @@ else:
 
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-# --- CONFIGURACIÓN DE JWT  ---
-app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY", "clave-por-defecto")
+# --- Configuración de JWT ---
+app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY")
 jwt = JWTManager(app)
 
 MIGRATE = Migrate(app, db, compare_type=True)
